@@ -3569,8 +3569,13 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      */
     public int getDefaultPage() {
         int storedPage = PreferenceExtensionsKt.firstBlocking(mPreferenceManager2.getDefaultHomePage());
+        if (storedPage < 0) {
+            return DEFAULT_PAGE;
+        }
+        // Before the screens are bound there is no page count to validate against, so trust the
+        // stored page. It is validated again once the pages exist, when the bind completes.
         int pageCount = getChildCount();
-        if (storedPage >= 0 && storedPage < pageCount) {
+        if (pageCount == 0 || storedPage < pageCount) {
             return storedPage;
         }
         return DEFAULT_PAGE;

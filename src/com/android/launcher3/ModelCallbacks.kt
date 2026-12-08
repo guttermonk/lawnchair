@@ -140,11 +140,14 @@ class ModelCallbacks(private var launcher: Launcher) : BgDataModel.Callbacks {
         launcher.workspace.restoreInstanceStateForRemainingPages()
         workspaceLoading = false
         launcher.processActivityResult()
+        // When undoing the removal of the last item on a page, return to that page. When nothing
+        // was bound first there is no such page, which is the case on the first bind after a
+        // reboot, as there is no saved instance state to restore the pages from. Land on the user's
+        // default home page then, instead of letting PagedView clamp INVALID_PAGE to the first one.
         val currentPage =
             if (pagesBoundFirst != null && !pagesBoundFirst.isEmpty)
                 launcher.workspace.getPageIndexForScreenId(pagesBoundFirst.array[0])
-            else PagedView.INVALID_PAGE
-        // When undoing the removal of the last item on a page, return to that page.
+            else launcher.workspace.defaultPage
         // Since we are just resetting the current page without user interaction,
         // override the previous page so we don't log the page switch.
         launcher.workspace.setCurrentPage(currentPage, currentPage /* overridePrevPage */)
