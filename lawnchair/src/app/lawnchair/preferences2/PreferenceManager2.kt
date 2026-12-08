@@ -310,7 +310,13 @@ class PreferenceManager2 @Inject constructor(
     val roundedWidgets = preference(
         key = booleanPreferencesKey(name = "rounded_widgets"),
         defaultValue = context.resources.getBoolean(R.bool.config_default_rounded_widgets),
-        onSet = { reloadHelper.reloadGrid() },
+        onSet = { reloadHelper.recreate() },
+    )
+
+    val widgetCornerRadius = preference(
+        key = floatPreferencesKey(name = "widget_corner_radius"),
+        defaultValue = resourceProvider.getFloat(R.dimen.config_default_widget_corner_radius),
+        onSet = { reloadHelper.recreate() },
     )
 
     val allowWidgetOverlap = preference(

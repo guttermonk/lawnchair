@@ -275,11 +275,25 @@ fun HomeScreenPreferences(
                 }
             }
         }
+        val roundedWidgetsAdapter = prefs2.roundedWidgets.getAdapter()
         PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
             Item {
                 SwitchPreference(
-                    adapter = prefs2.roundedWidgets.getAdapter(),
+                    adapter = roundedWidgetsAdapter,
                     label = stringResource(id = R.string.force_rounded_widgets),
+                    description = stringResource(id = R.string.force_rounded_widgets_description),
+                )
+            }
+            Item(
+                "widget_corner_radius",
+                roundedWidgetsAdapter.state.value,
+            ) {
+                SliderPreference(
+                    label = stringResource(id = R.string.widget_corner_radius_label),
+                    adapter = prefs2.widgetCornerRadius.getAdapter(),
+                    step = 1f,
+                    valueRange = 0f..28f,
+                    showUnit = "dp",
                 )
             }
             Item {

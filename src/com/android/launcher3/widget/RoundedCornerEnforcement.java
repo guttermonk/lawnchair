@@ -16,11 +16,8 @@
 
 package com.android.launcher3.widget;
 
-import static com.android.launcher3.Flags.useSystemRadiusForAppWidgets;
-
 import android.appwidget.AppWidgetHostView;
 import android.content.Context;
-import android.content.res.Resources;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,17 +26,18 @@ import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.android.launcher3.R;
-
 import com.android.launcher3.Utilities;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import app.lawnchair.preferences2.PreferenceManager2;
+import com.patrykmichalik.opto.core.PreferenceExtensionsKt;
 
 /**
  * Utilities to compute the enforced the use of rounded corners on App Widgets.
  */
 public class RoundedCornerEnforcement {
-    public static boolean sRoundedCornerEnabled;
 
     // This class is only a namespace and not meant to be instantiated.
     private RoundedCornerEnforcement() {
@@ -98,19 +96,23 @@ public class RoundedCornerEnforcement {
     /**
      * Computes the radius of the rounded rectangle that should be applied to a widget expanded
      * in the given context.
+     *
+     * <p>Lawnchair takes this from the widget corner radius preference rather than from
+     * {@link android.R.dimen#system_app_widget_background_radius}. The system radius is 28dp on
+     * most devices, which is rounder than the background widgets tend to draw for themselves, so
+     * enforcing it visibly overrides their own corners. Returns 0 when corner enforcement is
+     * turned off, which leaves every widget with the corners it draws itself.
      */
     public static float computeEnforcedRadius(@NonNull Context context) {
-        Resources res = context.getResources();
-        if (!Utilities.ATLEAST_S) {
-            return res.getDimension(R.dimen.enforced_rounded_corner_max_radius);
+        PreferenceManager2 preferenceManager2 = PreferenceManager2.getInstance(context);
+        Boolean roundedWidgets = PreferenceExtensionsKt.firstBlocking(
+                preferenceManager2.getRoundedWidgets());
+        if (!roundedWidgets) {
+            return 0;
         }
-        float systemRadius = res.getDimension(android.R.dimen.system_app_widget_background_radius);
-        if (useSystemRadiusForAppWidgets()) {
-            return systemRadius;
-        }
-
-        float defaultRadius = res.getDimension(R.dimen.enforced_rounded_corner_max_radius);
-        return Math.min(defaultRadius, systemRadius);
+        Float radiusDp = PreferenceExtensionsKt.firstBlocking(
+                preferenceManager2.getWidgetCornerRadius());
+        return Utilities.dpToPx(radiusDp, context);
     }
 
     private static List<View> findViewsWithId(View view, @IdRes int viewId) {

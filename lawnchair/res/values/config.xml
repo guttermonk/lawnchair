@@ -157,6 +157,10 @@
     <bool name="config_default_enable_folder_icon_shape_customization">false</bool>
     <bool name="config_default_folder_preview_follow_icon_shape">false</bool>
 
+    <!-- Radius in dp enforced on widget corners. 28 matches the system widget background radius
+         used by most devices; 12 matches what widgets commonly draw for themselves. -->
+    <item name="config_default_widget_corner_radius" type="dimen" format="float">12</item>
+
     <item name="config_default_home_icon_size_factor" type="dimen" format="float">1.0</item>
     <item name="config_default_folder_preview_background_opacity" type="dimen" format="float">1.0</item>
     <item name="config_default_folder_background_opacity" type="dimen" format="float">1.0</item>

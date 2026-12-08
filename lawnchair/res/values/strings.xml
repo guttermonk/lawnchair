@@ -707,6 +707,8 @@
     <string name="color_dark">Dark</string>
 
     <string name="force_rounded_widgets">Rounded corners</string>
+    <string name="force_rounded_widgets_description">Clip widget corners to a set radius. Widgets that round themselves more keep their own corners.</string>
+    <string name="widget_corner_radius_label">Corner radius</string>
     <string name="allow_widget_overlap">Allow overlap</string>
 
     <string name="force_widget_resize_label">Enforce widget resizing</string>
