@@ -87,10 +87,16 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        boolean mAllowWidgetOverlap = PreferenceExtensionsKt.firstBlocking(mPreferenceManager2.getAllowWidgetOverlap());
-        setClipChildren(!mAllowWidgetOverlap);
-        setClipToPadding(!mAllowWidgetOverlap);
-        setClipToOutline(!mAllowWidgetOverlap);
+        // Lawnchair: this clipping keeps widgets inside their cells when overlap is not allowed,
+        // and widgets only live on the workspace. A folder's container holds the icons that
+        // animate out to where the folder icon draws its preview, which reaches past that
+        // container's bounds, so clipping there cuts their top and left edges against its origin.
+        boolean allowWidgetOverlap = PreferenceExtensionsKt.firstBlocking(
+                mPreferenceManager2.getAllowWidgetOverlap());
+        boolean clip = mContainerType == WORKSPACE && !allowWidgetOverlap;
+        setClipChildren(clip);
+        setClipToPadding(clip);
+        setClipToOutline(clip);
     }
 
     public void setCellDimensions(int cellWidth, int cellHeight, int countX, int countY,
