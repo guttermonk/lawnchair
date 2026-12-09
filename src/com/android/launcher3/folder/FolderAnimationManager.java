@@ -281,7 +281,12 @@ public class FolderAnimationManager implements FolderAnimationCreator {
                 (int) (startRect.top / initialScale) - extraRadius,
                 (int) (left + (startRect.right / initialScale)) + extraRadius,
                 (int) (startRect.bottom / initialScale) + extraRadius);
-        Rect contentEnd = new Rect(left, 0, left + lp.width, lp.height);
+        // Inflated by the same margin as contentStart. This rect's top left corner is the content
+        // view's own origin, which sits on the folder icon's top left once the content is scaled
+        // down, so without a margin here any icon driven to a preview position above or left of
+        // that origin is cut, while one overhanging the bottom right is not.
+        Rect contentEnd = new Rect(left - extraRadius, -extraRadius,
+                left + lp.width + extraRadius, lp.height + extraRadius);
         // animated contents of folder with the folder background
         play(a, shapeDelegate.createRevealAnimator(
                 mFolder.getContent(), contentStart, contentEnd, finalRadius, !mIsOpening));

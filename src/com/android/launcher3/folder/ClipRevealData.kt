@@ -96,8 +96,17 @@ data class ClipRevealData(
                             extraRadius,
                         (backgroundStartRect.bottom / initialFolderScale).toInt() + extraRadius,
                     )
+                // Inflated by the same margin as contentStart. The clip interpolates between the
+                // two, so a margin on one end only is a margin that fades out across the
+                // animation - leaving the icons cut against the folder's own bounds for most of
+                // it, worst on a folder of two apps whose page is a single short row.
                 val contentEnd =
-                    Rect(pageStart, 0, pageStart + layoutParams.width, layoutParams.height)
+                    Rect(
+                        pageStart - extraRadius,
+                        -extraRadius,
+                        pageStart + layoutParams.width + extraRadius,
+                        layoutParams.height + extraRadius,
+                    )
                 return ClipRevealData(
                     isOpening = folderAnimationData.isOpening,
                     shapeDelegate = shapeDelegate,
