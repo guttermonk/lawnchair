@@ -479,6 +479,18 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
+    val folderPreviewItemScale = preference(
+        key = floatPreferencesKey(name = "folder_preview_item_scale"),
+        defaultValue = resourceProvider.getFloat(R.dimen.config_default_folder_preview_item_scale),
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val folderPreviewBackgroundScale = preference(
+        key = floatPreferencesKey(name = "folder_preview_background_scale"),
+        defaultValue = resourceProvider.getFloat(R.dimen.config_default_folder_preview_background_scale),
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
     val folderBackgroundOpacity = preference(
         key = floatPreferencesKey(name = "folder_background_opacity"),
         defaultValue = resourceProvider.getFloat(R.dimen.config_default_folder_background_opacity),

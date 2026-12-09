@@ -823,6 +823,8 @@
     <string name="folder_preview_follow_icon_shape">Follow icon shape</string>
     <string name="folder_preview_bg_opacity_label">Icon preview background opacity</string>
     <string name="folder_bg_opacity_label">Folder background opacity</string>
+    <string name="folder_preview_item_scale_label">Icon preview app size</string>
+    <string name="folder_preview_background_scale_label">Icon preview background size</string>
     <string name="folder_preview_bg_color_label">Icon background color</string>
 
     <string name="max_folder_columns">Maximum folder columns</string>

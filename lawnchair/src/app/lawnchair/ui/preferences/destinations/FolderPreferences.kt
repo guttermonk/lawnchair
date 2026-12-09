@@ -87,6 +87,24 @@ fun FolderPreferences(
                     showAsPercentage = true,
                 )
             }
+            Item {
+                SliderPreference(
+                    label = stringResource(id = R.string.folder_preview_item_scale_label),
+                    adapter = prefs2.folderPreviewItemScale.getAdapter(),
+                    step = 0.01F,
+                    valueRange = 0.7F..1.3F,
+                    showAsPercentage = true,
+                )
+            }
+            Item {
+                SliderPreference(
+                    label = stringResource(id = R.string.folder_preview_background_scale_label),
+                    adapter = prefs2.folderPreviewBackgroundScale.getAdapter(),
+                    step = 0.01F,
+                    valueRange = 0.5F..1.2F,
+                    showAsPercentage = true,
+                )
+            }
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
             Item {

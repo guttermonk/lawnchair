@@ -1,5 +1,7 @@
 package com.android.launcher3.folder;
 
+import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTOR;
+
 import com.android.launcher3.Flags;
 
 public class ClippedFolderIconLayoutRule {
@@ -17,31 +19,46 @@ public class ClippedFolderIconLayoutRule {
     private static final float ITEM_RADIUS_SCALE_FACTOR = 1.15f;
     private static final float ITEM_RADIUS_SCALE_FACTOR_SHAPES = 1.2f;
 
+    /**
+     * Half of the transparent padding an icon bitmap carries around the area it paints into.
+     * Preview items are offset by this so that their painted edges, rather than their bitmap
+     * edges, land on the footprint.
+     */
+    private static final float ICON_PADDING_FACTOR = (1f - ICON_VISIBLE_AREA_FACTOR) / 2f;
+
     public static final int EXIT_INDEX = -2;
     public static final int ENTER_INDEX = -3;
 
     private float[] mTmpPoint = new float[2];
 
     private float mAvailableSpace;
+    private float mFootprint;
     private float mRadius;
     private float mIconSize;
     private boolean mIsRtl;
     private float mBaselineIconScale;
+    private float mLegacyBaselineIconScale;
     private int mNumFolderColumns;
 
     /**
      * initialize the layout rule
+     *
+     * @param availableSpace size of the folder background
+     * @param footprint      size of the box the preview items are laid out in, which the user can
+     *                       size independently of the background
      */
-    public void init(int availableSpace, float intrinsicIconSize, boolean rtl,
+    public void init(int availableSpace, int footprint, float intrinsicIconSize, boolean rtl,
             int numFolderColumns) {
         mAvailableSpace = availableSpace;
+        mFootprint = footprint;
         mRadius = (
                 Flags.enableLauncherIconShapes()
                         ? ITEM_RADIUS_SCALE_FACTOR_SHAPES
                         : ITEM_RADIUS_SCALE_FACTOR) * availableSpace / 2f;
         mIconSize = intrinsicIconSize;
         mIsRtl = rtl;
-        mBaselineIconScale = availableSpace / intrinsicIconSize;
+        mBaselineIconScale = footprint / intrinsicIconSize;
+        mLegacyBaselineIconScale = availableSpace / intrinsicIconSize;
         mNumFolderColumns = numFolderColumns;
     }
 
@@ -70,7 +87,7 @@ public class ClippedFolderIconLayoutRule {
             // Items beyond those displayed in the preview are animated to the center
             mTmpPoint[0] = mTmpPoint[1] = mAvailableSpace / 2 - (mIconSize * totalScale) / 2;
         } else {
-            getPosition(index, curNumItems, mTmpPoint);
+            getPosition(index, curNumItems, 0, mTmpPoint);
         }
 
         transX = mTmpPoint[0];
@@ -99,7 +116,7 @@ public class ClippedFolderIconLayoutRule {
         float transY;
 
         if (numItemsInPage <= MAX_NUM_ITEMS_IN_PREVIEW) {
-            getPosition(index, numItemsInPage, mTmpPoint);
+            getPosition(index, numItemsInPage, page, mTmpPoint);
         } else {
             getGridPosition(index / mNumFolderColumns, index % mNumFolderColumns, mTmpPoint);
         }
@@ -124,12 +141,15 @@ public class ClippedFolderIconLayoutRule {
      * 2 3  // 3 is row 1, col 1`
      */
     private void getGridPosition(int row, int col, float[] result) {
-        // We use position 0 and 3 to calculate the x and y distances between items.
-        getPosition(0, 4, result);
+        // We use position 0 and 3 to calculate the x and y distances between items. This grid
+        // stays on the circular layout so that folders holding more than
+        // MAX_NUM_ITEMS_IN_PREVIEW items keep the spacing they animate with today.
+        float legacyIconSize = mIconSize * MIN_SCALE * mLegacyBaselineIconScale;
+        getCirclePosition(0, 4, legacyIconSize, result);
         float left = result[0];
         float top = result[1];
 
-        getPosition(3, 4, result);
+        getCirclePosition(3, 4, legacyIconSize, result);
         float dx = result[0] - left;
         float dy = result[1] - top;
 
@@ -137,7 +157,59 @@ public class ClippedFolderIconLayoutRule {
         result[1] = top + (row * dy);
     }
 
-    private void getPosition(int index, int curNumItems, float[] result) {
+    /**
+     * Positions the preview items so that the box they paint into is the footprint, which is
+     * centred on the background. Each item is pushed out by the transparent padding its bitmap
+     * carries, so it is the painted edges that land on the footprint.
+     *
+     * <p>Pages past the first, and pages holding more than {@link #MAX_NUM_ITEMS_IN_PREVIEW}
+     * items, keep the circular layout: they animate a whole grid of icons rather than a preview.
+     */
+    private void getPosition(int index, int curNumItems, int page, float[] result) {
+        // The case of two items is homomorphic to the case of one.
+        curNumItems = Math.max(curNumItems, MIN_NUM_ITEMS_IN_PREVIEW);
+
+        float iconSize = mIconSize * scaleForItem(curNumItems, page);
+        if (page > 0 || curNumItems > MAX_NUM_ITEMS_IN_PREVIEW) {
+            getCirclePosition(index, curNumItems, iconSize, result);
+            return;
+        }
+
+        float padding = ICON_PADDING_FACTOR * iconSize;
+        // The footprint is centred on the background, which may be a different size.
+        float origin = (mAvailableSpace - mFootprint) / 2f;
+        float start = origin - padding;
+        float end = origin + mFootprint - iconSize + padding;
+        float center = origin + (mFootprint - iconSize) / 2f;
+
+        float x;
+        float y;
+        if (curNumItems == 3) {
+            // 0 sits centred on the top edge, 1 and 2 in the bottom corners. The index to corner
+            // mapping matches the circular layout this replaces, so previews do not reshuffle.
+            x = index == 0 ? center : (index == 1 ? end : start);
+            y = index == 0 ? start : end;
+        } else if (curNumItems == MAX_NUM_ITEMS_IN_PREVIEW) {
+            // 0 1
+            // 2 3
+            x = (index == 0 || index == 2) ? start : end;
+            y = index < 2 ? start : end;
+        } else {
+            // Two items sit side by side, centred vertically.
+            x = index == 0 ? start : end;
+            y = center;
+        }
+
+        if (mIsRtl) {
+            // Mirror about the centre of the footprint.
+            x = (2 * origin) + mFootprint - iconSize - x;
+        }
+
+        result[0] = x;
+        result[1] = y;
+    }
+
+    private void getCirclePosition(int index, int curNumItems, float iconSize, float[] result) {
         // The case of two items is homomorphic to the case of one.
         curNumItems = Math.max(curNumItems, 2);
 
@@ -167,7 +239,7 @@ public class ClippedFolderIconLayoutRule {
 
         float radius = getRadius(curNumItems);
         double theta = theta0 + index * (2 * Math.PI / curNumItems) * direction;
-        float halfIconSize = (mIconSize * scaleForItem(curNumItems, 0)) / 2;
+        float halfIconSize = iconSize / 2;
 
         // Map the location along the circle, and offset the coordinates to represent the center
         // of the icon, and to be based from the top / left of the preview area. The y component
@@ -196,15 +268,13 @@ public class ClippedFolderIconLayoutRule {
      * @return scale for icons in Folder
      */
     public float scaleForItem(int numItems, int page) {
-        float scale;
-        if (page > 0) {
-            scale = MIN_SCALE;
-        } else if (numItems <= 3) {
-            scale = MAX_SCALE;
-        } else {
-            scale = MIN_SCALE;
+        if (page > 0 || numItems > MAX_NUM_ITEMS_IN_PREVIEW) {
+            // These animate a whole page of icons on the circular layout rather than a preview,
+            // so they stay sized against the background.
+            return MIN_SCALE * mLegacyBaselineIconScale;
         }
-        return scale * mBaselineIconScale;
+        // Every preview uses one size, so a folder's apps do not shrink when a fourth is added.
+        return MAX_SCALE * mBaselineIconScale;
     }
 
     private float radiusDilationForItems(int numItems) {

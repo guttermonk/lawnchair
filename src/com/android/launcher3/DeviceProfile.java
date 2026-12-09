@@ -200,6 +200,12 @@ public class DeviceProfile {
     public int folderFooterHeightPx;
     public int folderIconSizePx;
     public int folderIconOffsetYPx;
+    /**
+     * Size of the box the folder preview items are laid out in. Independent of
+     * {@link #folderIconSizePx} so that the preview apps can be sized against a home screen icon
+     * rather than against the folder background.
+     */
+    public int folderPreviewItemFootprintPx;
 
     // Folder content
     public Point folderCellLayoutBorderSpacePx;
@@ -339,6 +345,8 @@ public class DeviceProfile {
     private final TextFactors mTextFactors;
     public float iconVerticalOffsetFactor;
     private float allAppsCellHeightMultiplier;
+    private float folderPreviewItemScale = 1f;
+    private float folderPreviewBackgroundScale = 1f;
     private PreferenceManager2 preferenceManager2 = null;
 
     /** TODO: Once we fully migrate to staged split, remove "isMultiWindowMode" */
@@ -355,6 +363,10 @@ public class DeviceProfile {
         preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
         allAppsCellHeightMultiplier = PreferenceExtensionsKt
                 .firstBlocking(preferenceManager2.getDrawerCellHeightFactor());
+        folderPreviewItemScale = PreferenceExtensionsKt
+                .firstBlocking(preferenceManager2.getFolderPreviewItemScale());
+        folderPreviewBackgroundScale = PreferenceExtensionsKt
+                .firstBlocking(preferenceManager2.getFolderPreviewBackgroundScale());
         this.inv = inv;
 
         mDeviceProperties = DeviceProperties.Factory.createDeviceProperties(
@@ -1337,9 +1349,13 @@ public class DeviceProfile {
 
         updateHotseatSizes(iconSizePx);
 
-        // Folder icon
-        folderIconSizePx = Math.round(iconSizePx * ICON_VISIBLE_AREA_FACTOR);
+        // Folder icon. The painted area of a home screen icon is the reference for both sizes, so
+        // that a scale of 1 puts the preview apps and the background exactly where a home screen
+        // icon paints. The offset keeps the background centred on the icon box at any size.
+        int iconPaintedSizePx = Math.round(iconSizePx * ICON_VISIBLE_AREA_FACTOR);
+        folderIconSizePx = Math.round(iconPaintedSizePx * folderPreviewBackgroundScale);
         folderIconOffsetYPx = (iconSizePx - folderIconSizePx) / 2;
+        folderPreviewItemFootprintPx = Math.round(iconPaintedSizePx * folderPreviewItemScale);
 
         // Update widget padding:
         float minSpacing = pxFromDp(MIN_WIDGET_PADDING_DP, mMetrics);

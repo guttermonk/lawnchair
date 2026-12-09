@@ -164,6 +164,11 @@
     <item name="config_default_home_icon_size_factor" type="dimen" format="float">1.0</item>
     <item name="config_default_folder_preview_background_opacity" type="dimen" format="float">1.0</item>
     <item name="config_default_folder_background_opacity" type="dimen" format="float">1.0</item>
+
+    <!-- Size of a folder's preview icons and of its background, each as a fraction of the space a
+         home screen icon paints into. At 1.0 they both match a home screen icon exactly. -->
+    <item name="config_default_folder_preview_item_scale" type="dimen" format="float">1.02</item>
+    <item name="config_default_folder_preview_background_scale" type="dimen" format="float">0.98</item>
     <item name="config_default_drawer_icon_size_factor" type="dimen" format="float">1.0</item>
     <item name="config_default_home_icon_label_size_factor" type="dimen" format="float">1.0</item>
     <item name="config_default_home_icon_label_folder_size_factor" type="dimen" format="float">1.0</item>

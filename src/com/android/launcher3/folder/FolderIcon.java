@@ -247,8 +247,12 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     public void getPreviewBounds(Rect outBounds) {
         mPreviewItemManager.recomputePreviewDrawingParams();
         mBackground.getBounds(outBounds);
-        // The preview items go outside of the bounds of the background.
-        Utilities.scaleRectAboutCenter(outBounds, ICON_OVERLAP_FACTOR);
+        // The preview items go outside of the bounds of the background, by however much larger
+        // their footprint has been sized relative to it.
+        float footprint = mActivity.getDeviceProfile().folderPreviewItemFootprintPx;
+        float background = Math.max(1, mBackground.previewSize);
+        Utilities.scaleRectAboutCenter(outBounds,
+                ICON_OVERLAP_FACTOR * Math.max(1f, footprint / background));
     }
 
     public float getBackgroundStrokeWidth() {
