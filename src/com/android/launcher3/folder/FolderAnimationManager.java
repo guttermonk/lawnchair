@@ -268,13 +268,14 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         }
         int left = page * lp.width;
 
-        // The preview items can be laid out in a footprint larger than the background, so the
-        // reveal has to clear that overhang on top of its own margin or it clips their outer
-        // edges on the last frames of a close.
-        float previewOverhang = Math.max(0, mDeviceProfile.folderPreviewItemFootprintPx
-                - mDeviceProfile.folderIconSizePx) / 2f;
-        int extraRadius = (int) (((mDeviceProfile.folderIconSizePx
-                * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE) + previewOverhang) / initialScale);
+        // The reveal clips to a shape inscribed in this rect, so what it cuts first is the corner
+        // of the preview, not its edge: the rect has to reach the preview's corner, at half the
+        // footprint times root two. EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE is what that works out
+        // to for a preview laid out at MIN_SCALE, and stays the floor.
+        float previewCornerReach = ((mDeviceProfile.folderPreviewItemFootprintPx / 2f)
+                * (float) Math.sqrt(2)) - (mDeviceProfile.folderIconSizePx / 2f);
+        int extraRadius = (int) (Math.max(previewCornerReach, mDeviceProfile.folderIconSizePx
+                * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE) / initialScale);
         Rect contentStart = new Rect(
                 (int) (left + (startRect.left / initialScale)) - extraRadius,
                 (int) (startRect.top / initialScale) - extraRadius,

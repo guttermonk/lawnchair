@@ -20,6 +20,7 @@ import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import com.android.launcher3.Utilities
 import com.android.launcher3.graphics.ShapeDelegate
+import kotlin.math.sqrt
 
 /**
  * Start and End values for revealing [Folder] content and background via Clip Animation. Reveal
@@ -71,19 +72,20 @@ data class ClipRevealData(
                 }
                 val pageStart = page * layoutParams.width
 
-                // Setup start and end area for revealing Folder Content. The preview items can be
-                // laid out in a footprint larger than the background, so the reveal has to clear
-                // that overhang on top of its own margin or it clips their outer edges on the
-                // last frames of a close.
-                val previewOverhang =
-                    maxOf(
-                        0,
-                        deviceProfile.folderPreviewItemFootprintPx -
-                            deviceProfile.folderIconSizePx,
-                    ) / 2f
+                // Setup start and end area for revealing Folder Content. The reveal clips to a
+                // shape inscribed in this rect, so what it cuts first is the corner of the
+                // preview, not its edge: the rect has to reach the preview's corner, at
+                // half the footprint times root two. EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE is
+                // what that works out to for a preview laid out at MIN_SCALE, and stays the
+                // floor.
+                val previewCornerReach =
+                    (deviceProfile.folderPreviewItemFootprintPx / 2f) * sqrt(2f) -
+                        (deviceProfile.folderIconSizePx / 2f)
                 val extraRadius =
-                    (((deviceProfile.folderIconSizePx * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE) +
-                            previewOverhang) / initialFolderScale)
+                    (maxOf(
+                            previewCornerReach,
+                            deviceProfile.folderIconSizePx * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE,
+                        ) / initialFolderScale)
                         .toInt()
                 val contentStart =
                     Rect(
