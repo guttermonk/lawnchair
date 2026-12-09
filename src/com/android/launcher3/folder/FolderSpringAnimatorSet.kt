@@ -30,6 +30,7 @@ import androidx.dynamicanimation.animation.DynamicAnimation.MIN_VISIBLE_CHANGE_A
 import androidx.dynamicanimation.animation.DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS
 import androidx.dynamicanimation.animation.DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE
 import com.android.launcher3.BubbleTextView
+import com.android.launcher3.CellLayout
 import com.android.launcher3.LauncherAnimUtils
 import com.android.launcher3.LauncherAnimUtils.SCALE_PROPERTY
 import com.android.launcher3.LauncherState
@@ -81,7 +82,63 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
                 launcherDelegate,
             )
             iconAnimData.forEach { addContentIconAnimators(folder.context, animatorSet, it) }
+            addUnclippedChildrenHandling(folder, animatorSet)
             return FolderSpringAnimatorSet(animatorSet)
+        }
+
+        /**
+         * While the animation runs, the content icons travel out to where the folder icon draws
+         * its preview, which reaches past the views holding them. Those views clip their children
+         * by default, which cuts the icons' outer edges on the frames either side of the handoff
+         * to the preview, so suspend it for the duration as
+         * [FolderAnimationManager.getAnimator] does.
+         */
+        private fun addUnclippedChildrenHandling(folder: Folder, animatorSet: AnimatorSet) {
+            animatorSet.addListener(
+                object : AnimatorListenerAdapter() {
+                    private var cellLayout: CellLayout? = null
+                    private var folderClipChildren = true
+                    private var folderClipToPadding = true
+                    private var contentClipChildren = true
+                    private var contentClipToPadding = true
+                    private var cellLayoutClipChildren = true
+                    private var cellLayoutClipToPadding = true
+
+                    override fun onAnimationStart(animation: Animator) {
+                        super.onAnimationStart(animation)
+                        val content = folder.content
+                        cellLayout = content.currentCellLayout
+                        folderClipChildren = folder.clipChildren
+                        folderClipToPadding = folder.clipToPadding
+                        contentClipChildren = content.clipChildren
+                        contentClipToPadding = content.clipToPadding
+                        cellLayout?.let {
+                            cellLayoutClipChildren = it.clipChildren
+                            cellLayoutClipToPadding = it.clipToPadding
+                            it.clipChildren = false
+                            it.clipToPadding = false
+                        }
+                        folder.clipChildren = false
+                        folder.clipToPadding = false
+                        content.clipChildren = false
+                        content.clipToPadding = false
+                    }
+
+                    override fun onAnimationEnd(animation: Animator) {
+                        super.onAnimationEnd(animation)
+                        val content = folder.content
+                        folder.clipChildren = folderClipChildren
+                        folder.clipToPadding = folderClipToPadding
+                        content.clipChildren = contentClipChildren
+                        content.clipToPadding = contentClipToPadding
+                        cellLayout?.let {
+                            it.clipChildren = cellLayoutClipChildren
+                            it.clipToPadding = cellLayoutClipToPadding
+                        }
+                        cellLayout = null
+                    }
+                }
+            )
         }
 
         private fun playSpringAnimation(
