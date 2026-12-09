@@ -1,14 +1,8 @@
-<b>Lawnchair v16.1.5 is here!</b>
+<b>Lawnchair v16.1.6 is here!</b>
 
-This release changes how the apps on a folder are laid out, and adds three sliders for sizing them.
+This release fixes folder previews being clipped as a folder closes.
 
 <b>Folder previews</b>
-The apps shown on a folder are now laid out in a box sized against a home screen app rather than placed on a circle. A folder holding four apps draws them at the same size, and with the same outer extents, as one holding three, and both line up with the apps around them. Previously four apps were drawn smaller than three and sat wholly inside the folder background, while three sat too high.
+The outer corners of a folder's preview apps are no longer clipped on the last frames of a close. The fix in v16.1.5 widened the folder's reveal along its edges, but the reveal clips to a rounded shape, so what it cut first was the corners. They are now measured properly, at any app size and background size.
 
-<b>Folder preview sliders</b>
-Three new sliders in Folder settings size the preview apps, the preview background, and the space between the apps. The apps and background default to 102% and 98% of a home screen app, which leaves the apps sitting slightly proud of the background. Set both to 100% to have everything line up flush, or lower the background to make the apps stand further out.
-
-<b>Folder animations</b>
-Opening or closing a folder holding more than four apps no longer pops, and a folder whose preview apps reach past its background no longer has their outer edges clipped as it closes.
-
-<a href="https://github.com/guttermonk/lawnchair/releases/tag/v16.1.5">View full changelog on GitHub</a>
+<a href="https://github.com/guttermonk/lawnchair/releases/tag/v16.1.6">View full changelog on GitHub</a>
