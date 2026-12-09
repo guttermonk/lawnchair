@@ -1,31 +1,20 @@
-Lawnchair v16.0.5
+Lawnchair v16.1.4
 
-This release establishes consistent APK signing so future updates will
-install without requiring an uninstall first.
+This release changes how the apps on a folder are laid out, and adds two
+sliders for sizing them.
 
 What's new:
 
-• Folder padding: when the folder name is hidden, spacing is now equal
-  on all sides (top no longer has extra space)
+• Folder previews: the apps shown on a folder are now laid out in a box
+  sized against a home screen app rather than placed on a circle. A
+  folder holding four apps draws them at the same size, and with the
+  same outer extents, as one holding three, and both line up with the
+  apps around them. Previously four apps were drawn smaller than three
+  and sat wholly inside the folder background, while three sat too high.
 
-• Icon vertical position: a new slider in Home Screen settings lets you
-  adjust the vertical position of icons within their cell. Only visible
-  when app labels are hidden.
-
-• Icon picker: suggested icons now appear at the top of the icon picker,
-  showing any icons from your installed icon packs that match the app.
-  No more manually searching each pack.
-
-• Icon override reliability: changing an app's icon now updates
-  immediately on the home screen, app drawer, and customize tray.
-
-• Search bar: the pill background now stays visible while scrolling
-  through the app drawer and while typing. The search bar no longer
-  widens when tapped.
-
-• Backup restore: fixed an issue requiring the backup to be restored
-  twice before taking effect. A restart prompt now appears after the
-  restore completes.
-
-• Crash fix: fixed a crash on Android 14 that could occur after
-  restoring from a backup.
+• Folder preview sliders: two new sliders in Folder settings size the
+  preview apps and the preview background separately, each as a
+  percentage of a home screen app. They default to 102% and 98%, which
+  leaves the apps sitting slightly proud of the background on every
+  side. Lower the background or raise the apps to exaggerate that, or
+  set both to 100% to have everything line up flush.
