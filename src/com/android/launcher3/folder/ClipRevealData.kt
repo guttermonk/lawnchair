@@ -71,10 +71,19 @@ data class ClipRevealData(
                 }
                 val pageStart = page * layoutParams.width
 
-                // Setup start and end area for revealing Folder Content
+                // Setup start and end area for revealing Folder Content. The preview items can be
+                // laid out in a footprint larger than the background, so the reveal has to clear
+                // that overhang on top of its own margin or it clips their outer edges on the
+                // last frames of a close.
+                val previewOverhang =
+                    maxOf(
+                        0,
+                        deviceProfile.folderPreviewItemFootprintPx -
+                            deviceProfile.folderIconSizePx,
+                    ) / 2f
                 val extraRadius =
-                    ((deviceProfile.folderIconSizePx / initialFolderScale) *
-                            EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE)
+                    (((deviceProfile.folderIconSizePx * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE) +
+                            previewOverhang) / initialFolderScale)
                         .toInt()
                 val contentStart =
                     Rect(

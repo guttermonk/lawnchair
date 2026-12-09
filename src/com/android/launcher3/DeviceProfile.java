@@ -206,6 +206,11 @@ public class DeviceProfile {
      * rather than against the folder background.
      */
     public int folderPreviewItemFootprintPx;
+    /**
+     * Space between a folder's preview items, as a fraction of
+     * {@link #folderPreviewItemFootprintPx}. The items are sized to fill what is left of it.
+     */
+    public float folderPreviewItemGapRatio;
 
     // Folder content
     public Point folderCellLayoutBorderSpacePx;
@@ -367,6 +372,8 @@ public class DeviceProfile {
                 .firstBlocking(preferenceManager2.getFolderPreviewItemScale());
         folderPreviewBackgroundScale = PreferenceExtensionsKt
                 .firstBlocking(preferenceManager2.getFolderPreviewBackgroundScale());
+        folderPreviewItemGapRatio = PreferenceExtensionsKt
+                .firstBlocking(preferenceManager2.getFolderPreviewItemGap());
         this.inv = inv;
 
         mDeviceProperties = DeviceProperties.Factory.createDeviceProperties(

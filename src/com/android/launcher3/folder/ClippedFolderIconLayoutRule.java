@@ -33,6 +33,7 @@ public class ClippedFolderIconLayoutRule {
 
     private float mAvailableSpace;
     private float mFootprint;
+    private float mItemGap;
     private float mRadius;
     private float mIconSize;
     private boolean mIsRtl;
@@ -46,11 +47,13 @@ public class ClippedFolderIconLayoutRule {
      * @param availableSpace size of the folder background
      * @param footprint      size of the box the preview items are laid out in, which the user can
      *                       size independently of the background
+     * @param itemGap        space between preview items as a fraction of the footprint
      */
-    public void init(int availableSpace, int footprint, float intrinsicIconSize, boolean rtl,
-            int numFolderColumns) {
+    public void init(int availableSpace, int footprint, float itemGap, float intrinsicIconSize,
+            boolean rtl, int numFolderColumns) {
         mAvailableSpace = availableSpace;
         mFootprint = footprint;
+        mItemGap = itemGap;
         mRadius = (
                 Flags.enableLauncherIconShapes()
                         ? ITEM_RADIUS_SCALE_FACTOR_SHAPES
@@ -141,15 +144,15 @@ public class ClippedFolderIconLayoutRule {
      * 2 3  // 3 is row 1, col 1`
      */
     private void getGridPosition(int row, int col, float[] result) {
-        // We use position 0 and 3 to calculate the x and y distances between items. This grid
-        // stays on the circular layout so that folders holding more than
-        // MAX_NUM_ITEMS_IN_PREVIEW items keep the spacing they animate with today.
-        float legacyIconSize = mIconSize * MIN_SCALE * mLegacyBaselineIconScale;
-        getCirclePosition(0, 4, legacyIconSize, result);
+        // We use position 0 and 3 to calculate the x and y distances between items. The grid is
+        // built from the preview's own corner positions, so the first four icons of a folder
+        // holding more than MAX_NUM_ITEMS_IN_PREVIEW items start exactly where the preview drew
+        // them and the rest extend the same spacing.
+        getPosition(0, MAX_NUM_ITEMS_IN_PREVIEW, 0, result);
         float left = result[0];
         float top = result[1];
 
-        getCirclePosition(3, 4, legacyIconSize, result);
+        getPosition(3, MAX_NUM_ITEMS_IN_PREVIEW, 0, result);
         float dx = result[0] - left;
         float dy = result[1] - top;
 
@@ -268,13 +271,16 @@ public class ClippedFolderIconLayoutRule {
      * @return scale for icons in Folder
      */
     public float scaleForItem(int numItems, int page) {
-        if (page > 0 || numItems > MAX_NUM_ITEMS_IN_PREVIEW) {
-            // These animate a whole page of icons on the circular layout rather than a preview,
-            // so they stay sized against the background.
+        if (page > 0) {
+            // Previews of later pages slide in on the circular layout rather than being laid out
+            // in the footprint, so they stay sized against the background.
             return MIN_SCALE * mLegacyBaselineIconScale;
         }
-        // Every preview uses one size, so a folder's apps do not shrink when a fourth is added.
-        return MAX_SCALE * mBaselineIconScale;
+        // Two items and the gap between them span the footprint. Folders holding more than
+        // MAX_NUM_ITEMS_IN_PREVIEW items use this size too: their open and close animations lay
+        // every icon on a grid built from these same positions, so anything else would pop
+        // against the preview the moment the animation takes over.
+        return ((1f - mItemGap) / (2f * ICON_VISIBLE_AREA_FACTOR)) * mBaselineIconScale;
     }
 
     private float radiusDilationForItems(int numItems) {

@@ -268,8 +268,13 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         }
         int left = page * lp.width;
 
-        int extraRadius = (int) ((mDeviceProfile.folderIconSizePx / initialScale)
-                * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE);
+        // The preview items can be laid out in a footprint larger than the background, so the
+        // reveal has to clear that overhang on top of its own margin or it clips their outer
+        // edges on the last frames of a close.
+        float previewOverhang = Math.max(0, mDeviceProfile.folderPreviewItemFootprintPx
+                - mDeviceProfile.folderIconSizePx) / 2f;
+        int extraRadius = (int) (((mDeviceProfile.folderIconSizePx
+                * EXTRA_FOLDER_REVEAL_RADIUS_PERCENTAGE) + previewOverhang) / initialScale);
         Rect contentStart = new Rect(
                 (int) (left + (startRect.left / initialScale)) - extraRadius,
                 (int) (startRect.top / initialScale) - extraRadius,

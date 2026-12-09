@@ -105,6 +105,15 @@ fun FolderPreferences(
                     showAsPercentage = true,
                 )
             }
+            Item {
+                SliderPreference(
+                    label = stringResource(id = R.string.folder_preview_item_gap_label),
+                    adapter = prefs2.folderPreviewItemGap.getAdapter(),
+                    step = 0.01F,
+                    valueRange = 0F..0.25F,
+                    showAsPercentage = true,
+                )
+            }
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
             Item {

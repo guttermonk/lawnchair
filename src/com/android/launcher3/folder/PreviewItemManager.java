@@ -45,6 +45,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.launcher3.BubbleTextView;
+import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.Utilities;
@@ -96,6 +97,7 @@ public class PreviewItemManager {
     private int mTotalWidth = -1;
     private int mPrevTopPadding = -1;
     private int mPrevItemFootprint = -1;
+    private float mPrevItemGap = -1;
     private Drawable mReferenceDrawable = null;
 
     private int mNumOfPrevItems = 0;
@@ -162,22 +164,27 @@ public class PreviewItemManager {
     }
 
     private void computePreviewDrawingParams(int drawableSize, int totalSize) {
-        int itemFootprint = mIcon.mActivity.getDeviceProfile().folderPreviewItemFootprintPx;
+        DeviceProfile grid = mIcon.mActivity.getDeviceProfile();
+        int itemFootprint = grid.folderPreviewItemFootprintPx;
+        float itemGap = grid.folderPreviewItemGapRatio;
         if (mIntrinsicIconSize != drawableSize || mTotalWidth != totalSize ||
-                mPrevTopPadding != mIcon.getPaddingTop() || mPrevItemFootprint != itemFootprint) {
+                mPrevTopPadding != mIcon.getPaddingTop() || mPrevItemFootprint != itemFootprint
+                || mPrevItemGap != itemGap) {
             mIntrinsicIconSize = drawableSize;
             mTotalWidth = totalSize;
             mPrevTopPadding = mIcon.getPaddingTop();
             mPrevItemFootprint = itemFootprint;
+            mPrevItemGap = itemGap;
 
             mIcon.mBackground.setup(mIcon.getContext(), mIcon.mActivity, mIcon, mTotalWidth,
                     mIcon.getPaddingTop());
             mIcon.mPreviewLayoutRule.init(
                     mIcon.mBackground.previewSize,
                     itemFootprint,
+                    itemGap,
                     mIntrinsicIconSize,
                     Utilities.isRtl(mIcon.getResources()),
-                    mIcon.mActivity.getDeviceProfile().numFolderColumns
+                    grid.numFolderColumns
             );
             updatePreviewItems(false);
         }
